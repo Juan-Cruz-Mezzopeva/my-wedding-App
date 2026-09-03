@@ -112,6 +112,9 @@ export default function App(): React.JSX.Element {
   // Estado para controlar si la sección de regalos está visible
   const [giftsVisible, setGiftsVisible] = useState<boolean>(false);
 
+  // Estado para controlar si la sección de fotos está visible
+  const [photosVisible, setPhotosVisible] = useState<boolean>(false);
+
   // Estado para el carousel de fotos - Mobile
   const [currentSlide, setCurrentSlide] = useState<number>(0);
 
@@ -274,6 +277,31 @@ export default function App(): React.JSX.Element {
     return () => {
       if (giftsSection) {
         observer.unobserve(giftsSection);
+      }
+    };
+  }, [videoEnded]);
+
+  // Intersection Observer para la sección de fotos
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setPhotosVisible(true);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    const photosSection = document.getElementById('photos-section');
+    if (photosSection) {
+      observer.observe(photosSection);
+    }
+
+    return () => {
+      if (photosSection) {
+        observer.unobserve(photosSection);
       }
     };
   }, [videoEnded]);
@@ -1030,6 +1058,73 @@ export default function App(): React.JSX.Element {
                       <Gift className="w-5 h-5" />
                       Ver Lista de Regalos
                     </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Photos Upload Section */}
+        <section className="py-16 md:py-24" id="photos-section">
+          <div className="container mx-auto px-4">
+            <div className="max-w-3xl mx-auto text-center">
+              <Camera className={`w-12 h-12 mx-auto text-warm-taupe mb-4 ${photosVisible ? 'animate-fade-in' : 'opacity-0'}`} />
+              <h2 className={`font-serif italic text-4xl md:text-6xl text-dark-espresso mb-8 ${photosVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
+                Compartí tus Fotos
+              </h2>
+
+              <div className={`bg-white rounded-2xl shadow-xl p-8 md:p-12 ${photosVisible ? 'animate-fade-in-up-delayed' : 'opacity-0'}`}>
+                <div className="space-y-6">
+                  <p className={`text-lg md:text-xl text-dark-espresso ${photosVisible ? 'animate-fade-in-content' : 'opacity-0'}`}>
+                    Queremos que seas parte de nuestros recuerdos
+                  </p>
+
+                  <div className={`text-base md:text-lg text-gray-sage ${photosVisible ? 'animate-fade-in-content-slow' : 'opacity-0'}`}>
+                    <p className="mb-4">
+                      Subí tus fotos y videos del casamiento para que podamos revivirlos juntos.
+                      Podés acceder a la carpeta compartida de Google Drive o subir directamente desde acá.
+                    </p>
+                  </div>
+
+                  <div className="my-8 flex justify-center">
+                    <div className={`border-t-2 border-gray-sage ${photosVisible ? 'animate-expand-width' : 'w-0'}`} />
+                  </div>
+
+                  <div className={`space-y-4 ${photosVisible ? 'animate-fade-in-content-slower' : 'opacity-0'}`}>
+                    <a
+                      href="https://drive.google.com/drive/folders/TU_ID_DE_CARPETA_AQUI"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 bg-warm-taupe hover:bg-dark-espresso text-white px-8 py-4 rounded-full text-lg font-medium transition-all hover:scale-105 shadow-lg w-full"
+                    >
+                      <Camera className="w-5 h-5" />
+                      Ver Carpeta de Drive
+                    </a>
+
+                    <div className="relative">
+                      <input
+                        type="file"
+                        id="photo-upload"
+                        accept="image/*,video/*"
+                        multiple
+                        className="hidden"
+                      />
+                      <label
+                        htmlFor="photo-upload"
+                        className="flex items-center justify-center gap-2 bg-cream-beige/30 hover:bg-cream-beige/50 border-2 border-warm-taupe text-dark-espresso px-8 py-4 rounded-full text-lg font-medium transition-all hover:scale-105 shadow-lg w-full cursor-pointer"
+                      >
+                        <Camera className="w-5 h-5" />
+                        Subir Fotos Desde Acá
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className={`mt-6 p-4 bg-warm-taupe/10 rounded-lg text-sm text-gray-sage ${photosVisible ? 'animate-fade-in-button' : 'opacity-0'}`}>
+                    <p>
+                      Formatos aceptados: JPG, PNG, MP4, MOV<br />
+                      Tamaño máximo por archivo: 100MB
+                    </p>
                   </div>
                 </div>
               </div>
