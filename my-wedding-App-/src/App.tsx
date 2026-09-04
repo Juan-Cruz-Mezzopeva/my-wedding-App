@@ -1,5 +1,23 @@
-import React, { useState, useEffect, type ChangeEvent, type FormEvent } from 'react';
-import { Calendar, MapPin, Heart, Instagram, Send, CheckCircle, AlertCircle, X, Gift, Camera, Wallet, Section } from 'lucide-react';
+import React, {
+  useState,
+  useEffect,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import {
+  Calendar,
+  MapPin,
+  Heart,
+  Instagram,
+  Send,
+  CheckCircle,
+  AlertCircle,
+  X,
+  Gift,
+  Camera,
+  Wallet,
+  Section,
+} from "lucide-react";
 
 // ============================================
 // TIPOS E INTERFACES
@@ -16,10 +34,10 @@ interface FormData {
   nombre: string;
   email: string;
   telefono: string;
-  asistencia: 'si' | 'no' | 'talvez';
-  numeroAcompanantes: '0' | '1' | '2' | '3' | '4';
+  asistencia: "si" | "no" | "talvez";
+  numeroAcompanantes: "0" | "1" | "2" | "3" | "4";
   alergias: string;
-  dietaEspecial: 'ninguna' | 'vegetariano' | 'vegano' | 'sinGluten' | 'otra';
+  dietaEspecial: "ninguna" | "vegetariano" | "vegano" | "sinGluten" | "otra";
   mensaje: string;
 }
 
@@ -44,6 +62,21 @@ interface StoryItem {
 interface DataToSend extends FormData {
   fecha: string;
   timestamp: string;
+}
+
+interface FileUpload {
+  file: File;
+  progress: number;
+  status: "pending" | "uploading" | "success" | "error";
+  message: string;
+}
+
+interface PhotoUploadStatus {
+  uploading: boolean;
+  filesSelected: FileUpload[];
+  totalFiles: number;
+  successCount: number;
+  errorCount: number;
 }
 
 // ============================================
@@ -76,25 +109,25 @@ export default function App(): React.JSX.Element {
     days: 0,
     hours: 0,
     minutes: 0,
-    seconds: 0
+    seconds: 0,
   });
 
   const [formData, setFormData] = useState<FormData>({
-    nombre: '',
-    email: '',
-    telefono: '',
-    asistencia: 'si',
-    numeroAcompanantes: '0',
-    alergias: '',
-    dietaEspecial: 'ninguna',
-    mensaje: ''
+    nombre: "",
+    email: "",
+    telefono: "",
+    asistencia: "si",
+    numeroAcompanantes: "0",
+    alergias: "",
+    dietaEspecial: "ninguna",
+    mensaje: "",
   });
 
   const [formStatus, setFormStatus] = useState<FormStatus>({
     loading: false,
     success: false,
     error: false,
-    message: ''
+    message: "",
   });
 
   // Estado para detectar el tamaño de pantalla
@@ -118,30 +151,43 @@ export default function App(): React.JSX.Element {
   // Estado para el carousel de fotos - Mobile
   const [currentSlide, setCurrentSlide] = useState<number>(0);
 
+  // Estado para el upload de fotos
+  const [photoUpload, setPhotoUpload] = useState<PhotoUploadStatus>({
+    uploading: false,
+    filesSelected: [],
+    totalFiles: 0,
+    successCount: 0,
+    errorCount: 0,
+  });
+
   // ============================================
   // CONFIGURACIÓN
   // ============================================
 
-  const GOOGLE_SCRIPT_URL: string = 'https://script.google.com/macros/s/AKfycbyHVJ8yX7XIkdAFq-kEmRnQ6UEoHjwMn69r2elgWpzhNCrfltHYnGhaauXoQjy2_O6JEw/exec';
+  const GOOGLE_SCRIPT_URL: string =
+    "https://script.google.com/macros/s/AKfycbyHVJ8yX7XIkdAFq-kEmRnQ6UEoHjwMn69r2elgWpzhNCrfltHYnGhaauXoQjy2_O6JEw/exec";
+  const GOOGLE_PHOTOS_SCRIPT_URL: string =
+    "https://script.google.com/macros/s/AKfycbx7AVKTFbKsoIqIzwTy2ZrNk7u3c6OQKXhKm-dQyWtQB_Pf8gzKawwcisv8iU6tPWznUg/exec"; // Reemplazar con la URL de tu Google Apps Script
   const weddingDate: Date = new Date(2026, 3, 18, 17, 0, 0);
 
   // URLs - Video local de la pareja
-  const VIDEO_URL: string = '/Floryjuan-Reel-optimizdo.mp4';
-  const VIDEO_BACKGROUND_IMAGE: string = isMobile ? '/abrazo-2do-outfit.webp' : '/hero-full-screen.webp';
+  const VIDEO_URL: string = "/Floryjuan-Reel-optimizdo.mp4";
+  const VIDEO_BACKGROUND_IMAGE: string = isMobile
+    ? "/abrazo-2do-outfit.webp"
+    : "/hero-full-screen.webp";
 
   // Imágenes del carousel
   const carouselImages: string[] = [
-    '/Tadicional-Juntos.webp',
-    '/Foto-abrazados-porton-madera.webp',
-    '/a-caballito-blanco-negro.webp',
-    '/abrazo-galery.webp',
-    '/Flor-con-flor-abrazados.webp',
-    '/Flor&Juan-8.webp',
-    '/Flor-a-Cococho.webp',
+    "/Tadicional-Juntos.webp",
+    "/Foto-abrazados-porton-madera.webp",
+    "/a-caballito-blanco-negro.webp",
+    "/abrazo-galery.webp",
+    "/Flor-con-flor-abrazados.webp",
+    "/Flor&Juan-8.webp",
+    "/Flor-a-Cococho.webp",
   ];
 
   const novios: string = "Flor & Juan";
-
 
   // ============================================
   // EFECTOS
@@ -159,8 +205,12 @@ export default function App(): React.JSX.Element {
       }
 
       const days: number = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours: number = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes: number = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const hours: number = Math.floor(
+        (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+      );
+      const minutes: number = Math.floor(
+        (distance % (1000 * 60 * 60)) / (1000 * 60),
+      );
       const seconds: number = Math.floor((distance % (1000 * 60)) / 1000);
 
       setCountdown({ days, hours, minutes, seconds });
@@ -177,8 +227,8 @@ export default function App(): React.JSX.Element {
       setIsMobile(window.innerWidth < 768);
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Intersection Observer para detectar cuando la sección de fecha está visible
@@ -191,10 +241,10 @@ export default function App(): React.JSX.Element {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
 
-    const dateTimeSection = document.getElementById('date-time');
+    const dateTimeSection = document.getElementById("date-time");
     if (dateTimeSection) {
       observer.observe(dateTimeSection);
     }
@@ -216,10 +266,10 @@ export default function App(): React.JSX.Element {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
 
-    const pricesSection = document.getElementById('prices-section');
+    const pricesSection = document.getElementById("prices-section");
     if (pricesSection) {
       observer.observe(pricesSection);
     }
@@ -241,10 +291,10 @@ export default function App(): React.JSX.Element {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
 
-    const dressCodeSection = document.getElementById('dress-code');
+    const dressCodeSection = document.getElementById("dress-code");
     if (dressCodeSection) {
       observer.observe(dressCodeSection);
     }
@@ -266,10 +316,10 @@ export default function App(): React.JSX.Element {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
 
-    const giftsSection = document.getElementById('gifts-section');
+    const giftsSection = document.getElementById("gifts-section");
     if (giftsSection) {
       observer.observe(giftsSection);
     }
@@ -291,10 +341,10 @@ export default function App(): React.JSX.Element {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.2 },
     );
 
-    const photosSection = document.getElementById('photos-section');
+    const photosSection = document.getElementById("photos-section");
     if (photosSection) {
       observer.observe(photosSection);
     }
@@ -335,29 +385,29 @@ export default function App(): React.JSX.Element {
 
     // Precargar imagen del splash screen
     const splashImage = new Image();
-    splashImage.src = '/manos-anillo-horizontal.webp';
+    splashImage.src = "/manos-anillo-horizontal.webp";
     splashImage.onload = () => {
       setSplashImageLoaded(true);
       updateProgress();
     };
     splashImage.onerror = () => {
-      console.error('Error cargando imagen del splash');
+      console.error("Error cargando imagen del splash");
       setSplashImageLoaded(true);
       updateProgress();
     };
 
     // Precargar video
-    const videoElement = document.createElement('video');
+    const videoElement = document.createElement("video");
     videoElement.src = VIDEO_URL;
-    videoElement.preload = 'auto';
+    videoElement.preload = "auto";
 
-    videoElement.addEventListener('loadeddata', () => {
+    videoElement.addEventListener("loadeddata", () => {
       setVideoLoaded(true);
       updateProgress();
     });
 
-    videoElement.addEventListener('error', () => {
-      console.error('Error cargando video');
+    videoElement.addEventListener("error", () => {
+      console.error("Error cargando video");
       setVideoLoaded(true);
       updateProgress();
     });
@@ -389,19 +439,21 @@ export default function App(): React.JSX.Element {
 
   const openRSVPModal = (): void => {
     setShowRSVPModal(true);
-    document.body.style.overflow = 'hidden'; // Prevenir scroll del body
+    document.body.style.overflow = "hidden"; // Prevenir scroll del body
   };
 
   const closeRSVPModal = (): void => {
     setShowRSVPModal(false);
-    document.body.style.overflow = 'unset';
+    document.body.style.overflow = "unset";
   };
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>): void => {
+  const handleInputChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ): void => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -413,7 +465,7 @@ export default function App(): React.JSX.Element {
         loading: false,
         success: false,
         error: true,
-        message: 'Por favor completa al menos tu nombre y email'
+        message: "Por favor completa al menos tu nombre y email",
       });
       return;
     }
@@ -422,54 +474,54 @@ export default function App(): React.JSX.Element {
       loading: true,
       success: false,
       error: false,
-      message: 'Enviando tu respuesta...'
+      message: "Enviando tu respuesta...",
     });
 
     try {
       const dataToSend: DataToSend = {
         ...formData,
-        fecha: new Date().toLocaleString('es-AR', {
-          timeZone: 'America/Argentina/Buenos_Aires',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
+        fecha: new Date().toLocaleString("es-AR", {
+          timeZone: "America/Argentina/Buenos_Aires",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
         }),
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
 
-      console.log('Enviando datos:', dataToSend);
+      console.log("Enviando datos:", dataToSend);
 
       await fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
+        method: "POST",
+        mode: "no-cors",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(dataToSend)
+        body: JSON.stringify(dataToSend),
       });
 
       // Con mode: 'no-cors' no podemos leer la respuesta, pero si no hay error, asumimos que funcionó
-      console.log('Respuesta enviada correctamente');
+      console.log("Respuesta enviada correctamente");
 
       setFormStatus({
         loading: false,
         success: true,
         error: false,
-        message: '¡Gracias! Tu confirmación ha sido registrada exitosamente 🎉'
+        message: "¡Gracias! Tu confirmación ha sido registrada exitosamente 🎉",
       });
 
       setFormData({
-        nombre: '',
-        email: '',
-        telefono: '',
-        asistencia: 'si',
-        numeroAcompanantes: '0',
-        alergias: '',
-        dietaEspecial: 'ninguna',
-        mensaje: ''
+        nombre: "",
+        email: "",
+        telefono: "",
+        asistencia: "si",
+        numeroAcompanantes: "0",
+        alergias: "",
+        dietaEspecial: "ninguna",
+        mensaje: "",
       });
 
       setTimeout(() => {
@@ -477,30 +529,187 @@ export default function App(): React.JSX.Element {
           loading: false,
           success: false,
           error: false,
-          message: ''
+          message: "",
         });
         closeRSVPModal();
       }, 3000);
-
     } catch (error) {
-      console.error('Error al enviar:', error);
+      console.error("Error al enviar:", error);
       setFormStatus({
         loading: false,
         success: false,
         error: true,
-        message: 'Hubo un error al enviar tu respuesta. Por favor intenta de nuevo.'
+        message:
+          "Hubo un error al enviar tu respuesta. Por favor intenta de nuevo.",
       });
+    }
+  };
+
+  // ============================================
+  // FUNCIONES PARA UPLOAD DE FOTOS
+  // ============================================
+
+  // Validar archivo antes de subir
+  const validateFile = (file: File): { valid: boolean; message: string } => {
+    const MAX_SIZE = 100 * 1024 * 1024; // 100MB
+    const ALLOWED_TYPES = ["image/", "video/"];
+
+    // Validar tamaño
+    if (file.size > MAX_SIZE) {
+      return { valid: false, message: "Archivo muy grande (máx 100MB)" };
+    }
+
+    // Validar tipo
+    if (!ALLOWED_TYPES.some((type) => file.type.startsWith(type))) {
+      return { valid: false, message: "Tipo de archivo no permitido" };
+    }
+
+    return { valid: true, message: "OK" };
+  };
+
+  // Convertir archivo a Base64
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        const base64 = reader.result as string;
+        // Quitar el prefijo "data:image/jpeg;base64," para enviar solo los datos
+        const base64Data = base64.split(",")[1];
+        resolve(base64Data);
+      };
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  // Actualizar el estado de un archivo específico
+  const updateFileStatus = (
+    index: number,
+    status: FileUpload["status"],
+    message: string,
+    progress: number,
+  ): void => {
+    setPhotoUpload((prev) => ({
+      ...prev,
+      filesSelected: prev.filesSelected.map((f, i) =>
+        i === index ? { ...f, status, message, progress } : f,
+      ),
+    }));
+  };
+
+  // Manejar selección de archivos
+  const handleFileSelect = (e: ChangeEvent<HTMLInputElement>): void => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const fileArray = Array.from(files);
+    const validatedFiles: FileUpload[] = [];
+
+    // Validar cada archivo
+    fileArray.forEach((file) => {
+      const validation = validateFile(file);
+      validatedFiles.push({
+        file,
+        progress: 0,
+        status: validation.valid ? "pending" : "error",
+        message: validation.valid ? "Listo para subir" : validation.message,
+      });
+    });
+
+    setPhotoUpload({
+      uploading: false,
+      filesSelected: validatedFiles,
+      totalFiles: validatedFiles.length,
+      successCount: 0,
+      errorCount: 0,
+    });
+  };
+
+  // Subir fotos a Google Drive
+  const uploadPhotos = async (): Promise<void> => {
+    if (photoUpload.filesSelected.length === 0) return;
+
+    setPhotoUpload((prev) => ({ ...prev, uploading: true }));
+
+    for (let i = 0; i < photoUpload.filesSelected.length; i++) {
+      const fileUpload = photoUpload.filesSelected[i];
+
+      // Saltar archivos que ya tienen error de validación
+      if (fileUpload.status === "error") continue;
+
+      try {
+        // Actualizar estado: uploading
+        updateFileStatus(i, "uploading", "Convirtiendo archivo...", 10);
+
+        // Convertir a base64
+        const base64Data = await fileToBase64(fileUpload.file);
+
+        updateFileStatus(i, "uploading", "Subiendo a Drive...", 40);
+
+        // Enviar a Google Apps Script
+        const formData = new URLSearchParams();
+        formData.append("file", base64Data);
+        formData.append("filename", fileUpload.file.name);
+        formData.append("mimeType", fileUpload.file.type);
+
+        const response = await fetch(GOOGLE_PHOTOS_SCRIPT_URL, {
+          method: "POST",
+          body: formData,
+        });
+
+        updateFileStatus(i, "uploading", "Procesando...", 80);
+
+        const result = await response.json();
+
+        if (result.success) {
+          updateFileStatus(i, "success", "✅ Subido exitosamente", 100);
+          setPhotoUpload((prev) => ({
+            ...prev,
+            successCount: prev.successCount + 1,
+          }));
+        } else {
+          throw new Error(result.message || "Error desconocido");
+        }
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Error al subir";
+        updateFileStatus(i, "error", `❌ ${errorMessage}`, 0);
+        setPhotoUpload((prev) => ({
+          ...prev,
+          errorCount: prev.errorCount + 1,
+        }));
+      }
+    }
+
+    setPhotoUpload((prev) => ({ ...prev, uploading: false }));
+  };
+
+  // Limpiar selección de archivos
+  const clearPhotoSelection = (): void => {
+    setPhotoUpload({
+      uploading: false,
+      filesSelected: [],
+      totalFiles: 0,
+      successCount: 0,
+      errorCount: 0,
+    });
+
+    // Limpiar el input file
+    const fileInput = document.getElementById(
+      "photo-upload",
+    ) as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = "";
     }
   };
 
   // Datos del countdown
   const countdownItems: CountdownItem[] = [
-    { value: countdown.days, label: 'Días' },
-    { value: countdown.hours, label: 'Horas' },
-    { value: countdown.minutes, label: 'Minutos' },
-    { value: countdown.seconds, label: 'Segundos' }
+    { value: countdown.days, label: "Días" },
+    { value: countdown.hours, label: "Horas" },
+    { value: countdown.minutes, label: "Minutos" },
+    { value: countdown.seconds, label: "Segundos" },
   ];
-
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-silver-mist to-cream-beige">
@@ -548,21 +757,18 @@ export default function App(): React.JSX.Element {
         <div
           onClick={handleSplashClick}
           className={`fixed inset-0 z-[100] bg-cover bg-center flex items-center justify-center cursor-pointer transition-opacity duration-800 ${
-            fadeOut ? 'opacity-0' : 'opacity-100'
+            fadeOut ? "opacity-0" : "opacity-100"
           }`}
           style={{
-            backgroundImage: `radial-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('/manos-anillo-horizontal.webp')`
+            backgroundImage: `radial-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('/manos-anillo-horizontal.webp')`,
           }}
         >
           <div className="text-center px-4 animate-fade-in">
-            <div className="mb-8">
-            </div>
+            <div className="mb-8"></div>
             <h1 className="font-serif italic text-5xl md:text-7xl text-cream-beige mb-6">
-               {novios}
+              {novios}
             </h1>
-            <p className="text-xl md:text-2xl text-white mb-8">
-              Nos casamos
-            </p>
+            <p className="text-xl md:text-2xl text-white mb-8">Nos casamos</p>
             <p className="text-lg md:text-xl text-silver-mist mb-12">
               18 de Abril, 2026
             </p>
@@ -605,24 +811,25 @@ export default function App(): React.JSX.Element {
       {/* ============================================ */}
       {/* CONTENIDO PRINCIPAL (visible después del video) */}
       {/* ============================================ */}
-      <div className={`transition-opacity duration-1000 ${!videoEnded && !showSplash ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-
+      <div
+        className={`transition-opacity duration-1000 ${!videoEnded && !showSplash ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+      >
         {/* ============================================ */}
         {/* HERO SECTION - Imagen de fondo + Countdown + Botón RSVP */}
         {/* ============================================ */}
         <section
           className="min-h-screen flex items-center justify-center relative bg-cover bg-center"
           style={{
-            backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${VIDEO_BACKGROUND_IMAGE}')`
+            backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('${VIDEO_BACKGROUND_IMAGE}')`,
           }}
         >
           <div className="container mx-auto px-4 text-center text-white">
             <div className="text-3xl md:text-4xl mb-6 font-serif italic text-amber-200">
-             Nos Casamos
+              Nos Casamos
             </div>
 
             <div className="font-serif italic text-5xl md:text-7xl my-8">
-             {novios}
+              {novios}
             </div>
 
             <p className="text-xl md:text-2xl mb-2">Sábado 18 de Abril 2026</p>
@@ -631,9 +838,12 @@ export default function App(): React.JSX.Element {
             {/* Countdown */}
             <div className="flex justify-center gap-4 md:gap-8 flex-wrap mb-12">
               {countdownItems.map((item, index) => (
-                <div key={index} className={`bg-white/20 backdrop-blur-md rounded-xl p-4 md:p-6 min-w-[80px] md:min-w-[100px] ${item.label === 'Segundos' ? 'hidden md:flex md:flex-col' : ''}`}>
+                <div
+                  key={index}
+                  className={`bg-white/20 backdrop-blur-md rounded-xl p-4 md:p-6 min-w-[80px] md:min-w-[100px] ${item.label === "Segundos" ? "hidden md:flex md:flex-col" : ""}`}
+                >
                   <div className="text-3xl md:text-5xl font-bold">
-                    {String(item.value).padStart(2, '0')}
+                    {String(item.value).padStart(2, "0")}
                   </div>
                   <div className="text-sm md:text-base mt-2">{item.label}</div>
                 </div>
@@ -658,8 +868,12 @@ export default function App(): React.JSX.Element {
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center text-dark-espresso space-y-4">
-              <p className="text-lg md:text-2xl font-family-sans">Porque sos parte de nuestras vidas</p>
-              <p className="text-lg md:text-2xl font-family-sans ">queremos compartir con vos la alegría de casarnos</p>
+              <p className="text-lg md:text-2xl font-family-sans">
+                Porque sos parte de nuestras vidas
+              </p>
+              <p className="text-lg md:text-2xl font-family-sans ">
+                queremos compartir con vos la alegría de casarnos
+              </p>
             </div>
           </div>
         </section>
@@ -668,46 +882,86 @@ export default function App(): React.JSX.Element {
         <section
           className="py-16 md:py-24 relative bg-cover bg-center bg-fixed overflow-hidden"
           style={{
-            backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('/bosque-camino.webp')`
+            backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('/bosque-camino.webp')`,
           }}
           id="date-time"
-          >
+        >
           {/* Animación de parallax sutil en el fondo */}
           <div
             className="absolute inset-0 bg-cover bg-center animate-subtle-zoom"
             style={{
               backgroundImage: `url('/bosque-camino.webp')`,
-              opacity: 0.5
+              opacity: 0.5,
             }}
           />
 
           <div className="container mx-auto px-4 relative z-10">
-            <h2 className={`font-serif italic text-4xl md:text-6xl text-center text-dark-espresso mb-12 ${dateTimeVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
+            <h2
+              className={`font-serif italic text-4xl md:text-6xl text-center text-dark-espresso mb-12 ${dateTimeVisible ? "animate-fade-in-up" : "opacity-0"}`}
+            >
               Fecha y Hora
             </h2>
 
-            <div className={`max-w-2xl mx-auto bg-white/40 backdrop-blur-sm shadow-2xl p-8 md:p-12 rounded-2xl ${dateTimeVisible ? 'animate-fade-in-up-delayed' : 'opacity-0'}`}>
+            <div
+              className={`max-w-2xl mx-auto bg-white/40 backdrop-blur-sm shadow-2xl p-8 md:p-12 rounded-2xl ${dateTimeVisible ? "animate-fade-in-up-delayed" : "opacity-0"}`}
+            >
               <div className="text-center space-y-6">
-                <div className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? 'animate-fade-in-content' : 'opacity-0'}`}>Sábado</div>
-                <div className={`text-6xl md:text-8xl font-bold text-warm-taupe ${dateTimeVisible ? 'animate-scale-in-content' : 'opacity-0'}`}>18</div>
-                <div className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? 'animate-fade-in-content' : 'opacity-0'}`}>Abril 2026</div>
+                <div
+                  className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                >
+                  Sábado
+                </div>
+                <div
+                  className={`text-6xl md:text-8xl font-bold text-warm-taupe ${dateTimeVisible ? "animate-scale-in-content" : "opacity-0"}`}
+                >
+                  18
+                </div>
+                <div
+                  className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                >
+                  Abril 2026
+                </div>
 
                 <div className="my-8 flex justify-center">
-                  <div className={`border-t-2 border-gray-sage ${dateTimeVisible ? 'animate-expand-width' : 'w-0'}`} />
+                  <div
+                    className={`border-t-2 border-gray-sage ${dateTimeVisible ? "animate-expand-width" : "w-0"}`}
+                  />
                 </div>
 
                 <div className="space-y-6">
-                  <div className={dateTimeVisible ? 'animate-fade-in-content-slow' : 'opacity-0'}>
-                  <p className="font-semibold text-dark-espresso mb-2">Recepción:</p>
-                  <p className="text-3xl md:text-4xl text-warm-taupe">11:30 <span className='text-xl'> am</span></p>
+                  <div
+                    className={
+                      dateTimeVisible
+                        ? "animate-fade-in-content-slow"
+                        : "opacity-0"
+                    }
+                  >
+                    <p className="font-semibold text-dark-espresso mb-2">
+                      Recepción:
+                    </p>
+                    <p className="text-3xl md:text-4xl text-warm-taupe">
+                      11:30 <span className="text-xl"> am</span>
+                    </p>
                   </div>
-                  
-                  <div className={dateTimeVisible ? 'animate-fade-in-content-slower' : 'opacity-0'}>
-                  <p className="font-semibold text-dark-espresso mb-2">Ceremonia y Celebración:</p>
-                    <p className="text-3xl md:text-4xl text-warm-taupe">12:00 - 17:00 <span className='text-xl'> hs</span></p>
+
+                  <div
+                    className={
+                      dateTimeVisible
+                        ? "animate-fade-in-content-slower"
+                        : "opacity-0"
+                    }
+                  >
+                    <p className="font-semibold text-dark-espresso mb-2">
+                      Ceremonia y Celebración:
+                    </p>
+                    <p className="text-3xl md:text-4xl text-warm-taupe">
+                      12:00 - 17:00 <span className="text-xl"> hs</span>
+                    </p>
                   </div>
                 </div>
-                <div className='text-transparent'>si encontraste esto es de curioso y no te ganaste nada</div>
+                <div className="text-transparent">
+                  si encontraste esto es de curioso y no te ganaste nada
+                </div>
               </div>
             </div>
           </div>
@@ -717,105 +971,154 @@ export default function App(): React.JSX.Element {
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center text-dark-espresso space-y-4">
-            <p className="font-serif italic text-lg md:text-2xl">"Deléitate en el Señor, y Él concederá los deseos de tu corazón"</p>
-              <p className="text-lg  md:text-2xl font-family-sans">Dios permitió que nuestros caminos se encontraran.</p>
-                   <p className="text-lg  md:text-2xl font-family-sans">Hoy, con el corazón lleno de ilusión, elegimos compartir la vida juntos</p>
-              <p className="text-lg  md:text-2xl font-family-sans">y comenzar a vivir uno de nuestros sueños.</p>
-                   <p className="text-lg  md:text-2xl font-family-sans">Con amor y fe, decidimos dar este gran paso
-                    y celebrarlo con quienes son parte de nuestra historia.</p>
-              <p className="text-lg  md:text-2xl font-family-sans">¡Te esperamos para compartir juntos este nuevo comienzo!</p>
+              <p className="font-serif italic text-lg md:text-2xl">
+                "Deléitate en el Señor, y Él concederá los deseos de tu corazón"
+              </p>
+              <p className="text-lg  md:text-2xl font-family-sans">
+                Dios permitió que nuestros caminos se encontraran.
+              </p>
+              <p className="text-lg  md:text-2xl font-family-sans">
+                Hoy, con el corazón lleno de ilusión, elegimos compartir la vida
+                juntos
+              </p>
+              <p className="text-lg  md:text-2xl font-family-sans">
+                y comenzar a vivir uno de nuestros sueños.
+              </p>
+              <p className="text-lg  md:text-2xl font-family-sans">
+                Con amor y fe, decidimos dar este gran paso y celebrarlo con
+                quienes son parte de nuestra historia.
+              </p>
+              <p className="text-lg  md:text-2xl font-family-sans">
+                ¡Te esperamos para compartir juntos este nuevo comienzo!
+              </p>
             </div>
           </div>
         </section>
-
 
         {/* Location Section */}
         <section
           className="py-16 md:py-24 relative bg-cover bg-center bg-fixed overflow-hidden"
           style={{
-            backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('/ful-screen-ubicacion.webp')`
+            backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('/ful-screen-ubicacion.webp')`,
           }}
           id="date-time"
-          >
+        >
           {/* Animación de parallax sutil en el fondo */}
           <div
             className="absolute inset-0 bg-cover bg-center animate-subtle-zoom"
             style={{
               backgroundImage: `url('/ful-screen-ubicacion.webp')`,
-              opacity: 0.7
+              opacity: 0.7,
             }}
           />
 
           <div className="container mx-auto px-4 relative z-10">
-            <h2 className={`font-serif italic text-4xl md:text-6xl text-center text-dark-espresso mb-12 ${dateTimeVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
+            <h2
+              className={`font-serif italic text-4xl md:text-6xl text-center text-dark-espresso mb-12 ${dateTimeVisible ? "animate-fade-in-up" : "opacity-0"}`}
+            >
               Ubicación
             </h2>
 
-            <div className={`max-w-2xl mx-auto bg-white/40 backdrop-blur-sm shadow-2xl p-8 md:p-12 rounded-2xl ${dateTimeVisible ? 'animate-fade-in-up-delayed' : 'opacity-0'}`}>
+            <div
+              className={`max-w-2xl mx-auto bg-white/40 backdrop-blur-sm shadow-2xl p-8 md:p-12 rounded-2xl ${dateTimeVisible ? "animate-fade-in-up-delayed" : "opacity-0"}`}
+            >
               <div className="text-center space-y-6">
-                <div className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? 'animate-fade-in-content' : 'opacity-0'}`}> 
-                <h3 className="text-2xl md:text-3xl font-semibold text-warm-taupe text-center mb-4">
-                La Quinta Casona
-              </h3></div>
-                <div className={`text-6xl md:text-8xl font-bold text-warm-taupe ${dateTimeVisible ? 'animate-scale-in-content' : 'opacity-0'}`}> </div>
-                <div className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? 'animate-fade-in-content' : 'opacity-0'}`}> </div>
+                <div
+                  className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                >
+                  <h3 className="text-2xl md:text-3xl font-semibold text-warm-taupe text-center mb-4">
+                    La Quinta Casona
+                  </h3>
+                </div>
+                <div
+                  className={`text-6xl md:text-8xl font-bold text-warm-taupe ${dateTimeVisible ? "animate-scale-in-content" : "opacity-0"}`}
+                >
+                  {" "}
+                </div>
+                <div
+                  className={`text-xl md:text-2xl text-dark-espresso ${dateTimeVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                >
+                  {" "}
+                </div>
 
                 <div className="my-8 flex justify-center">
-                  <div className={`border-t-2 border-gray-sage ${dateTimeVisible ? 'animate-expand-width' : 'w-0'}`} />
+                  <div
+                    className={`border-t-2 border-gray-sage ${dateTimeVisible ? "animate-expand-width" : "w-0"}`}
+                  />
                 </div>
 
                 <div className="space-y-6">
-                  <div className={dateTimeVisible ? 'animate-fade-in-content-slow' : 'opacity-0'}>
-                <p className="text-center text-gray-sage mb-8">
-                Calle Celso Barrios   No. 3490<br />
-                Córdoba, Argentina 
-              </p>
+                  <div
+                    className={
+                      dateTimeVisible
+                        ? "animate-fade-in-content-slow"
+                        : "opacity-0"
+                    }
+                  >
+                    <p className="text-center text-gray-sage mb-8">
+                      Calle Celso Barrios No. 3490
+                      <br />
+                      Córdoba, Argentina
+                    </p>
                   </div>
 
-                  <div className={dateTimeVisible ? 'animate-fade-in-content-slower' : 'opacity-0'}>
-                  <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3403.3815122485803!2d-64.15569858859112!3d-31.458689798190562!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9432a32df996b257%3A0x49eea3e9a3acaacf!2sLa%20Quinta%20Casona!5e0!3m2!1ses-419!2sar!4v1769862619139!5m2!1ses-419!2sar"
-                  width="100%"
-                  height="350"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  className="w-full"
-                  title="Ubicación del evento"
-                />
+                  <div
+                    className={
+                      dateTimeVisible
+                        ? "animate-fade-in-content-slower"
+                        : "opacity-0"
+                    }
+                  >
+                    <iframe
+                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3403.3815122485803!2d-64.15569858859112!3d-31.458689798190562!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9432a32df996b257%3A0x49eea3e9a3acaacf!2sLa%20Quinta%20Casona!5e0!3m2!1ses-419!2sar!4v1769862619139!5m2!1ses-419!2sar"
+                      width="100%"
+                      height="350"
+                      style={{ border: 0 }}
+                      allowFullScreen
+                      loading="lazy"
+                      className="w-full"
+                      title="Ubicación del evento"
+                    />
                   </div>
                 </div>
 
                 <a
-                href="https://maps.app.goo.gl/M1wW9fvvmrGVGaTh8"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 bg-warm-taupe hover:bg-dark-espresso text-white px-8 py-4 rounded-full text-lg font-medium transition-all hover:scale-105 shadow-lg w-full"
-              >
-                <MapPin className="w-5 h-5" />
-                Abrir en Google Maps
-              </a>
+                  href="https://maps.app.goo.gl/M1wW9fvvmrGVGaTh8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 bg-warm-taupe hover:bg-dark-espresso text-white px-8 py-4 rounded-full text-lg font-medium transition-all hover:scale-105 shadow-lg w-full"
+                >
+                  <MapPin className="w-5 h-5" />
+                  Abrir en Google Maps
+                </a>
               </div>
             </div>
           </div>
         </section>
 
-
-                {/* Price Section  */}
+        {/* Price Section  */}
         <section className="py-16 md:py-24" id="prices-section">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
-              <Wallet className={`w-12 h-12 mx-auto text-warm-taupe mb-4 ${pricesVisible ? 'animate-fade-in' : 'opacity-0'}`} />
-              <h2 className={`font-serif italic text-4xl md:text-6xl text-dark-espresso mb-8 ${pricesVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
-               Valor de las Tarjetas
+              <Wallet
+                className={`w-12 h-12 mx-auto text-warm-taupe mb-4 ${pricesVisible ? "animate-fade-in" : "opacity-0"}`}
+              />
+              <h2
+                className={`font-serif italic text-4xl md:text-6xl text-dark-espresso mb-8 ${pricesVisible ? "animate-fade-in-up" : "opacity-0"}`}
+              >
+                Valor de las Tarjetas
               </h2>
 
-              <div className={`bg-white rounded-2xl shadow-xl p-8 md:p-12 ${pricesVisible ? 'animate-fade-in-up-delayed' : 'opacity-0'}`}>
+              <div
+                className={`bg-white rounded-2xl shadow-xl p-8 md:p-12 ${pricesVisible ? "animate-fade-in-up-delayed" : "opacity-0"}`}
+              >
                 {/* Contenedor de las dos listas de precios */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
                   {/* Lista de precios para Adultos */}
                   <div>
-                    <p className="text-lg font-medium text-dark-espresso mb-4">Adultos</p>
+                    <p className="text-lg font-medium text-dark-espresso mb-4">
+                      Adultos
+                    </p>
                     <ul className="text-gray-sage text-lg">
                       <li className="mb-4">Febrero: $-------</li>
                       <li className="mb-4">Marzo: $-------</li>
@@ -825,7 +1128,9 @@ export default function App(): React.JSX.Element {
 
                   {/* Lista de precios para Menores */}
                   <div>
-                    <p className="text-lg font-medium text-dark-espresso mb-4">Menores de 3 a 10 años</p>
+                    <p className="text-lg font-medium text-dark-espresso mb-4">
+                      Menores de 3 a 10 años
+                    </p>
                     <ul className="text-gray-sage text-lg">
                       <li className="mb-4">Febrero: $-------</li>
                       <li className="mb-4">Marzo: $-------</li>
@@ -836,45 +1141,60 @@ export default function App(): React.JSX.Element {
 
                 {/* Texto aclaratorio */}
                 <div className="text-center mb-8">
-                <p className="text-sm text-gray-sage italic">El valor de la tarjeta varía según el mes en el que se realice el pago</p>
-                <p className="text-sm text-gray-sage italic">* Menores de 3 años no pagan tarjeta</p>
-                  </div>
+                  <p className="text-sm text-gray-sage italic">
+                    El valor de la tarjeta varía según el mes en el que se
+                    realice el pago
+                  </p>
+                  <p className="text-sm text-gray-sage italic">
+                    * Menores de 3 años no pagan tarjeta
+                  </p>
+                </div>
 
                 <div className="space-y-6">
                   <div className="bg-cream-beige/20 rounded-xl p-6">
-                    <h3 className="text-xl font-semibold text-warm-taupe mb-3">Datos para el pago</h3>
+                    <h3 className="text-xl font-semibold text-warm-taupe mb-3">
+                      Datos para el pago
+                    </h3>
                     <p className="text-gray-sage">
-                      Alias: <span className="font-mono font-bold">Alias-De-Nvios</span><br />
-                      CVU: <span className="font-mono font-bold">-------</span><br />
-                      Banco: <span className="font-mono font-bold">Nombre de Banco</span><br />
-                      Titular: <span className="font-mono font-bold">Nombre de Titular</span><br /><br />
-
-                      Por favor, verificar los datos antes de realizar la transferencia
-                      
+                      Alias:{" "}
+                      <span className="font-mono font-bold">
+                        Alias-De-Nvios
+                      </span>
+                      <br />
+                      CVU: <span className="font-mono font-bold">-------</span>
+                      <br />
+                      Banco:{" "}
+                      <span className="font-mono font-bold">
+                        Nombre de Banco
+                      </span>
+                      <br />
+                      Titular:{" "}
+                      <span className="font-mono font-bold">
+                        Nombre de Titular
+                      </span>
+                      <br />
+                      <br />
+                      Por favor, verificar los datos antes de realizar la
+                      transferencia
                     </p>
                   </div>
                 </div>
-                <div className="mt-8 p-4 bg-warm-taupe/10 rounded-lg">
-
-                </div>
+                <div className="mt-8 p-4 bg-warm-taupe/10 rounded-lg"></div>
               </div>
             </div>
           </div>
         </section>
 
-
-
         {/* Photo Gallery Section - Carousel */}
-        <section
-          className="py-8 md:py-16"
-          id="photo-gallery"
-        >
+        <section className="py-8 md:py-16" id="photo-gallery">
           <div className="w-full">
             <div className="text-center mb-8 md:mb-12 px-4">
               <h2 className="font-serif italic text-3xl md:text-5xl text-dark-espresso mb-4">
                 Acompañanos en esta aventura juntos
               </h2>
-              <p className="text-gray-sage text-lg">sé testigo del inicio de nuestro viaje</p>
+              <p className="text-gray-sage text-lg">
+                sé testigo del inicio de nuestro viaje
+              </p>
             </div>
 
             {/* Carousel Container - Mobile: 1 image, Desktop: infinite loop */}
@@ -886,8 +1206,8 @@ export default function App(): React.JSX.Element {
                     key={index}
                     className={`absolute inset-0 w-full h-full transition-all duration-1000 ease-in-out ${
                       index === currentSlide
-                        ? 'opacity-100 scale-100'
-                        : 'opacity-0 scale-95'
+                        ? "opacity-100 scale-100"
+                        : "opacity-0 scale-95"
                     }`}
                   >
                     <img
@@ -940,14 +1260,11 @@ export default function App(): React.JSX.Element {
           <br />
         </section>
 
-
-        
-
         {/* Dress Code Section */}
         <section
           className="py-16 md:py-24 relative bg-cover bg-center bg-fixed overflow-hidden"
           style={{
-            backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('/dress-code-bg.webp')`
+            backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('/dress-code-bg.webp')`,
           }}
           id="dress-code"
         >
@@ -956,41 +1273,56 @@ export default function App(): React.JSX.Element {
             className="absolute inset-0 bg-cover bg-center animate-subtle-zoom"
             style={{
               backgroundImage: `url('/dress-code-bg.webp')`,
-              opacity: 0.5
+              opacity: 0.5,
             }}
           />
 
           <div className="container mx-auto px-4 relative z-10">
-            <h2 className={`font-serif italic text-4xl md:text-6xl text-center text-dark-espresso mb-12 ${dressCodeVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
+            <h2
+              className={`font-serif italic text-4xl md:text-6xl text-center text-dark-espresso mb-12 ${dressCodeVisible ? "animate-fade-in-up" : "opacity-0"}`}
+            >
               Código de Vestimenta
             </h2>
 
-            <div className={`max-w-2xl mx-auto bg-white/20 backdrop-blur-sm shadow-2xl p-8 md:p-12 rounded-2xl ${dressCodeVisible ? 'animate-fade-in-up-delayed' : 'opacity-0'}`}>
+            <div
+              className={`max-w-2xl mx-auto bg-white/20 backdrop-blur-sm shadow-2xl p-8 md:p-12 rounded-2xl ${dressCodeVisible ? "animate-fade-in-up-delayed" : "opacity-0"}`}
+            >
               <div className="text-center space-y-6">
-                <div className={`text-2xl md:text-3xl font-semibold text-warm-taupe ${dressCodeVisible ? 'animate-fade-in-content' : 'opacity-0'}`}>
+                <div
+                  className={`text-2xl md:text-3xl font-semibold text-warm-taupe ${dressCodeVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                >
                   Semi Formal
                 </div>
 
-                <div className={`text-lg text-dark-espresso ${dressCodeVisible ? 'animate-fade-in-content' : 'opacity-0'}`}>
-                </div>
+                <div
+                  className={`text-lg text-dark-espresso ${dressCodeVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                ></div>
 
                 <div className="my-8 flex justify-center">
-                  <div className={`border-t-2 border-gray-sage ${dressCodeVisible ? 'animate-expand-width' : 'w-0'}`} />
+                  <div
+                    className={`border-t-2 border-gray-sage ${dressCodeVisible ? "animate-expand-width" : "w-0"}`}
+                  />
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6 text-left">
-                  <div className={`bg-cream-beige/20 rounded-xl p-6 ${dressCodeVisible ? 'animate-fade-in-content-slow' : 'opacity-0'}`}>
-                    <h3 className="text-xl font-semibold text-dark-espresso mb-3">Para Ellas</h3>
+                  <div
+                    className={`bg-cream-beige/20 rounded-xl p-6 ${dressCodeVisible ? "animate-fade-in-content-slow" : "opacity-0"}`}
+                  >
+                    <h3 className="text-xl font-semibold text-dark-espresso mb-3">
+                      Para Ellas
+                    </h3>
                     <ul className="space-y-2 text-gray-sage">
-
-                    <li>• Evitar: blanco, crema, marfil</li>
-                    <li>• Evitar: tonos muy claros</li>
-
+                      <li>• Evitar: blanco, crema, marfil</li>
+                      <li>• Evitar: tonos muy claros</li>
                     </ul>
                   </div>
 
-                  <div className={`bg-cream-beige/20 rounded-xl p-6 ${dressCodeVisible ? 'animate-fade-in-content-slower' : 'opacity-0'}`}>
-                    <h3 className="text-xl font-semibold text-dark-espresso mb-3">Para Ellos</h3>
+                  <div
+                    className={`bg-cream-beige/20 rounded-xl p-6 ${dressCodeVisible ? "animate-fade-in-content-slower" : "opacity-0"}`}
+                  >
+                    <h3 className="text-xl font-semibold text-dark-espresso mb-3">
+                      Para Ellos
+                    </h3>
                     <ul className="space-y-2 text-gray-sage">
                       <li>• Traje o camisa</li>
                       <li>• Sugerencia: Corbata o moño</li>
@@ -998,57 +1330,90 @@ export default function App(): React.JSX.Element {
                     </ul>
                   </div>
                 </div>
- 
               </div>
             </div>
           </div>
         </section>
 
-      <section className="flex justify-center items-center py-8">
-        <button
-          onClick={openRSVPModal}
-          className="group relative inline-flex items-center justify-center gap-3 bg-warm-taupe hover:bg-dark-espresso text-white px-12 py-5 rounded-full text-xl font-semibold transition-all duration-300 hover:scale-110 shadow-2xl hover:shadow-gray/50"
-        >
-          Confirma acá tu asistencia
-        </button>
-      </section>
+        <section className="flex justify-center items-center py-8">
+          <button
+            onClick={openRSVPModal}
+            className="group relative inline-flex items-center justify-center gap-3 bg-warm-taupe hover:bg-dark-espresso text-white px-12 py-5 rounded-full text-xl font-semibold transition-all duration-300 hover:scale-110 shadow-2xl hover:shadow-gray/50"
+          >
+            Confirma acá tu asistencia
+          </button>
+        </section>
 
         {/* Gifts Section */}
         <section className="py-16 md:py-24" id="gifts-section">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
-              <Gift className={`w-12 h-12 mx-auto text-warm-taupe mb-4 ${giftsVisible ? 'animate-fade-in' : 'opacity-0'}`} />
-              <h2 className={`font-serif italic text-4xl md:text-6xl text-dark-espresso mb-8 ${giftsVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
+              <Gift
+                className={`w-12 h-12 mx-auto text-warm-taupe mb-4 ${giftsVisible ? "animate-fade-in" : "opacity-0"}`}
+              />
+              <h2
+                className={`font-serif italic text-4xl md:text-6xl text-dark-espresso mb-8 ${giftsVisible ? "animate-fade-in-up" : "opacity-0"}`}
+              >
                 Regalos
               </h2>
 
-              <div className={`bg-white rounded-2xl shadow-xl p-8 md:p-12 ${giftsVisible ? 'animate-fade-in-up-delayed' : 'opacity-0'}`}>
+              <div
+                className={`bg-white rounded-2xl shadow-xl p-8 md:p-12 ${giftsVisible ? "animate-fade-in-up-delayed" : "opacity-0"}`}
+              >
                 <div className="space-y-6">
-                  <p className={`text-lg md:text-xl text-dark-espresso ${giftsVisible ? 'animate-fade-in-content' : 'opacity-0'}`}>
-                    Aunque parezca una frase hecha, de corazón creemos que tu presencia es nuestro mejor regalo
+                  <p
+                    className={`text-lg md:text-xl text-dark-espresso ${giftsVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                  >
+                    Aunque parezca una frase hecha, de corazón creemos que tu
+                    presencia es nuestro mejor regalo
                   </p>
 
-                  <div className={`text-base md:text-lg text-gray-sage ${giftsVisible ? 'animate-fade-in-content-slow' : 'opacity-0'}`}>
+                  <div
+                    className={`text-base md:text-lg text-gray-sage ${giftsVisible ? "animate-fade-in-content-slow" : "opacity-0"}`}
+                  >
                     <p className="mb-4">
-                      Si aun así querés hacernos un presente, podés elegir algo de la lista de abajo o transferir el monto que desees para nuestra luna de miel, a la siguiente cuenta.
+                      Si aun así querés hacernos un presente, podés elegir algo
+                      de la lista de abajo o transferir el monto que desees para
+                      nuestra luna de miel, a la siguiente cuenta.
                     </p>
                   </div>
 
                   <div className="my-8 flex justify-center">
-                    <div className={`border-t-2 border-gray-sage ${giftsVisible ? 'animate-expand-width' : 'w-0'}`} />
+                    <div
+                      className={`border-t-2 border-gray-sage ${giftsVisible ? "animate-expand-width" : "w-0"}`}
+                    />
                   </div>
 
-                  <div className={`bg-cream-beige/20 rounded-xl p-6 ${giftsVisible ? 'animate-fade-in-content-slower' : 'opacity-0'}`}>
-                    <h3 className="text-xl font-semibold text-warm-taupe mb-3">Datos para transferencias</h3>
+                  <div
+                    className={`bg-cream-beige/20 rounded-xl p-6 ${giftsVisible ? "animate-fade-in-content-slower" : "opacity-0"}`}
+                  >
+                    <h3 className="text-xl font-semibold text-warm-taupe mb-3">
+                      Datos para transferencias
+                    </h3>
                     <p className="text-gray-sage">
-                      Alias: <span className="font-mono font-bold">Casamiento-flor-juan</span><br />
-                      CVU: <span className="font-mono font-bold">0000003100047474872326</span><br />
-                      Banco: <span className="font-mono font-bold">Mercado Pago</span><br />
-                      Titular: <span className="font-mono font-bold">Juan Cruz Mezzopeva</span>
+                      Alias:{" "}
+                      <span className="font-mono font-bold">
+                        Casamiento-flor-juan
+                      </span>
+                      <br />
+                      CVU:{" "}
+                      <span className="font-mono font-bold">
+                        0000003100047474872326
+                      </span>
+                      <br />
+                      Banco:{" "}
+                      <span className="font-mono font-bold">Mercado Pago</span>
+                      <br />
+                      Titular:{" "}
+                      <span className="font-mono font-bold">
+                        Juan Cruz Mezzopeva
+                      </span>
                     </p>
                   </div>
 
-                  <div className={`mt-8 ${giftsVisible ? 'animate-fade-in-button' : 'opacity-0'}`}>
+                  <div
+                    className={`mt-8 ${giftsVisible ? "animate-fade-in-button" : "opacity-0"}`}
+                  >
                     <a
                       href="https://docs.google.com/document/d/1J_pUsa5ua8Zidid2AEv3gPAqq3zKy0vypBNAF58iTjk/edit?tab=t.0"
                       target="_blank"
@@ -1069,31 +1434,47 @@ export default function App(): React.JSX.Element {
         <section className="py-16 md:py-24" id="photos-section">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
-              <Camera className={`w-12 h-12 mx-auto text-warm-taupe mb-4 ${photosVisible ? 'animate-fade-in' : 'opacity-0'}`} />
-              <h2 className={`font-serif italic text-4xl md:text-6xl text-dark-espresso mb-8 ${photosVisible ? 'animate-fade-in-up' : 'opacity-0'}`}>
+              <Camera
+                className={`w-12 h-12 mx-auto text-warm-taupe mb-4 ${photosVisible ? "animate-fade-in" : "opacity-0"}`}
+              />
+              <h2
+                className={`font-serif italic text-4xl md:text-6xl text-dark-espresso mb-8 ${photosVisible ? "animate-fade-in-up" : "opacity-0"}`}
+              >
                 Compartí tus Fotos
               </h2>
 
-              <div className={`bg-white rounded-2xl shadow-xl p-8 md:p-12 ${photosVisible ? 'animate-fade-in-up-delayed' : 'opacity-0'}`}>
+              <div
+                className={`bg-white rounded-2xl shadow-xl p-8 md:p-12 ${photosVisible ? "animate-fade-in-up-delayed" : "opacity-0"}`}
+              >
                 <div className="space-y-6">
-                  <p className={`text-lg md:text-xl text-dark-espresso ${photosVisible ? 'animate-fade-in-content' : 'opacity-0'}`}>
+                  <p
+                    className={`text-lg md:text-xl text-dark-espresso ${photosVisible ? "animate-fade-in-content" : "opacity-0"}`}
+                  >
                     Queremos que seas parte de nuestros recuerdos
                   </p>
 
-                  <div className={`text-base md:text-lg text-gray-sage ${photosVisible ? 'animate-fade-in-content-slow' : 'opacity-0'}`}>
+                  <div
+                    className={`text-base md:text-lg text-gray-sage ${photosVisible ? "animate-fade-in-content-slow" : "opacity-0"}`}
+                  >
                     <p className="mb-4">
-                      Subí tus fotos y videos del casamiento para que podamos revivirlos juntos.
-                      Podés acceder a la carpeta compartida de Google Drive o subir directamente desde acá.
+                      Subí tus fotos y videos del casamiento para que podamos
+                      revivirlos juntos. Podés acceder a la carpeta compartida
+                      de Google Drive o subir directamente desde acá.
                     </p>
                   </div>
 
                   <div className="my-8 flex justify-center">
-                    <div className={`border-t-2 border-gray-sage ${photosVisible ? 'animate-expand-width' : 'w-0'}`} />
+                    <div
+                      className={`border-t-2 border-gray-sage ${photosVisible ? "animate-expand-width" : "w-0"}`}
+                    />
                   </div>
 
-                  <div className={`space-y-4 ${photosVisible ? 'animate-fade-in-content-slower' : 'opacity-0'}`}>
+                  <div
+                    className={`space-y-4 ${photosVisible ? "animate-fade-in-content-slower" : "opacity-0"}`}
+                  >
+                    {/* Botón para ver carpeta de Drive */}
                     <a
-                      href="https://drive.google.com/drive/folders/TU_ID_DE_CARPETA_AQUI"
+                      href="https://drive.google.com/drive/folders/1Xk-4YCwhOsVTGguAtIlSOKhtrmaVngD-"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-2 bg-warm-taupe hover:bg-dark-espresso text-white px-8 py-4 rounded-full text-lg font-medium transition-all hover:scale-105 shadow-lg w-full"
@@ -1102,27 +1483,153 @@ export default function App(): React.JSX.Element {
                       Ver Carpeta de Drive
                     </a>
 
+                    {/* Input para seleccionar archivos */}
                     <div className="relative">
                       <input
                         type="file"
                         id="photo-upload"
                         accept="image/*,video/*"
                         multiple
+                        onChange={handleFileSelect}
                         className="hidden"
+                        disabled={photoUpload.uploading}
                       />
                       <label
                         htmlFor="photo-upload"
-                        className="flex items-center justify-center gap-2 bg-cream-beige/30 hover:bg-cream-beige/50 border-2 border-warm-taupe text-dark-espresso px-8 py-4 rounded-full text-lg font-medium transition-all hover:scale-105 shadow-lg w-full cursor-pointer"
+                        className={`flex items-center justify-center gap-2 border-2 border-warm-taupe px-8 py-4 rounded-full text-lg font-medium transition-all shadow-lg w-full ${
+                          photoUpload.uploading
+                            ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                            : "bg-cream-beige/30 hover:bg-cream-beige/50 text-dark-espresso cursor-pointer hover:scale-105"
+                        }`}
                       >
                         <Camera className="w-5 h-5" />
-                        Subir Fotos Desde Acá
+                        {photoUpload.filesSelected.length > 0
+                          ? `${photoUpload.filesSelected.length} archivo(s) seleccionado(s)`
+                          : "Seleccionar Fotos/Videos"}
                       </label>
                     </div>
+
+                    {/* Lista de archivos seleccionados */}
+                    {photoUpload.filesSelected.length > 0 && (
+                      <div className="space-y-3 max-h-96 overflow-y-auto">
+                        {photoUpload.filesSelected.map((fileUpload, index) => (
+                          <div
+                            key={index}
+                            className="bg-cream-beige/20 rounded-lg p-4 text-left"
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <p className="text-sm font-medium text-dark-espresso truncate flex-1">
+                                {fileUpload.file.name}
+                              </p>
+                              <span className="text-xs text-gray-sage ml-2">
+                                {(fileUpload.file.size / (1024 * 1024)).toFixed(
+                                  2,
+                                )}{" "}
+                                MB
+                              </span>
+                            </div>
+
+                            {/* Barra de progreso */}
+                            {fileUpload.status === "uploading" && (
+                              <div className="mb-2">
+                                <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-warm-taupe transition-all duration-300"
+                                    style={{ width: `${fileUpload.progress}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Mensaje de estado */}
+                            <p
+                              className={`text-xs ${
+                                fileUpload.status === "success"
+                                  ? "text-green-600"
+                                  : fileUpload.status === "error"
+                                    ? "text-red-600"
+                                    : fileUpload.status === "uploading"
+                                      ? "text-blue-600"
+                                      : "text-gray-600"
+                              }`}
+                            >
+                              {fileUpload.message}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Botones de acción */}
+                    {photoUpload.filesSelected.length > 0 && (
+                      <div className="flex gap-3">
+                        <button
+                          onClick={uploadPhotos}
+                          disabled={
+                            photoUpload.uploading ||
+                            photoUpload.filesSelected.every(
+                              (f) =>
+                                f.status === "success" || f.status === "error",
+                            )
+                          }
+                          className={`flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-full text-base font-medium transition-all shadow-lg ${
+                            photoUpload.uploading ||
+                            photoUpload.filesSelected.every(
+                              (f) =>
+                                f.status === "success" || f.status === "error",
+                            )
+                              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                              : "bg-warm-taupe hover:bg-dark-espresso text-white hover:scale-105"
+                          }`}
+                        >
+                          {photoUpload.uploading ? (
+                            <>
+                              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                              Subiendo...
+                            </>
+                          ) : (
+                            <>
+                              <Send className="w-5 h-5" />
+                              Subir Archivos
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          onClick={clearPhotoSelection}
+                          disabled={photoUpload.uploading}
+                          className={`px-6 py-3 rounded-full text-base font-medium transition-all shadow-lg ${
+                            photoUpload.uploading
+                              ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                              : "bg-red-100 hover:bg-red-200 text-red-700 hover:scale-105"
+                          }`}
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Resumen de resultados */}
+                    {(photoUpload.successCount > 0 ||
+                      photoUpload.errorCount > 0) &&
+                      !photoUpload.uploading && (
+                        <div className="bg-warm-taupe/10 rounded-lg p-4">
+                          <p className="text-sm text-dark-espresso font-medium">
+                            ✅ {photoUpload.successCount} archivo(s) subido(s)
+                            exitosamente
+                            {photoUpload.errorCount > 0 &&
+                              ` · ❌ ${photoUpload.errorCount} error(es)`}
+                          </p>
+                        </div>
+                      )}
                   </div>
 
-                  <div className={`mt-6 p-4 bg-warm-taupe/10 rounded-lg text-sm text-gray-sage ${photosVisible ? 'animate-fade-in-button' : 'opacity-0'}`}>
+                  <div
+                    className={`mt-6 p-4 bg-warm-taupe/10 rounded-lg text-sm text-gray-sage ${photosVisible ? "animate-fade-in-button" : "opacity-0"}`}
+                  >
                     <p>
-                      Formatos aceptados: JPG, PNG, MP4, MOV<br />
+                      Formatos aceptados: JPG, PNG, MP4, MOV
+                      <br />
                       Tamaño máximo por archivo: 100MB
                     </p>
                   </div>
@@ -1136,7 +1643,9 @@ export default function App(): React.JSX.Element {
         <footer className="bg-dark-espresso text-silver-mist py-8">
           <div className="container mx-auto px-4 text-center">
             <p className="flex items-center justify-center gap-2 mb-4">
-              2026 © Creado con <Heart className="w-5 h-5 text-warm-taupe fill-current" /> para Flor & Juan
+              2026 © Creado con{" "}
+              <Heart className="w-5 h-5 text-warm-taupe fill-current" /> para
+              Flor & Juan
             </p>
             <div className="flex justify-center gap-6">
               <a
@@ -1168,7 +1677,9 @@ export default function App(): React.JSX.Element {
           <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto animate-scale-in">
             {/* Header del Modal */}
             <div className="sticky top-0 bg-gradient-to-r from-warm-taupe to-dark-espresso text-white p-6 rounded-t-2xl flex justify-between items-center">
-              <h2 className="font-serif italic text-3xl md:text-4xl">Confirmación de Asistencia</h2>
+              <h2 className="font-serif italic text-3xl md:text-4xl">
+                Confirmación de Asistencia
+              </h2>
               <button
                 onClick={closeRSVPModal}
                 className="text-white hover:bg-white/20 rounded-full p-2 transition"
@@ -1180,7 +1691,6 @@ export default function App(): React.JSX.Element {
             {/* Contenido del Modal */}
             <div className="p-8">
               <div className="text-center text-dark-espresso space-y-4 mb-8">
-                
                 <p className="text-base md:text-lg leading-relaxed font-semibold text-warm-taupe">
                   Por favor completa el siguiente formulario:
                 </p>
@@ -1190,7 +1700,10 @@ export default function App(): React.JSX.Element {
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Nombre completo */}
                 <div>
-                  <label htmlFor="nombre" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="nombre"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Nombre Completo *
                   </label>
                   <input
@@ -1207,7 +1720,10 @@ export default function App(): React.JSX.Element {
 
                 {/* Email */}
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Email *
                   </label>
                   <input
@@ -1224,7 +1740,10 @@ export default function App(): React.JSX.Element {
 
                 {/* Teléfono */}
                 <div>
-                  <label htmlFor="telefono" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="telefono"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Teléfono
                   </label>
                   <input
@@ -1240,7 +1759,10 @@ export default function App(): React.JSX.Element {
 
                 {/* Asistencia */}
                 <div>
-                  <label htmlFor="asistencia" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="asistencia"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     ¿Podrás asistir? *
                   </label>
                   <select
@@ -1258,7 +1780,10 @@ export default function App(): React.JSX.Element {
 
                 {/* Número de acompañantes */}
                 <div>
-                  <label htmlFor="numeroAcompanantes" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="numeroAcompanantes"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Número de acompañantes
                   </label>
                   <select
@@ -1278,7 +1803,10 @@ export default function App(): React.JSX.Element {
 
                 {/* Alergias */}
                 <div>
-                  <label htmlFor="alergias" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="alergias"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     ¿Tienes alguna alergia alimentaria?
                   </label>
                   <input
@@ -1294,7 +1822,10 @@ export default function App(): React.JSX.Element {
 
                 {/* Dieta especial */}
                 <div>
-                  <label htmlFor="dietaEspecial" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label
+                    htmlFor="dietaEspecial"
+                    className="block text-sm font-medium text-gray-700 mb-2"
+                  >
                     Preferencia alimentaria
                   </label>
                   <select
@@ -1312,15 +1843,17 @@ export default function App(): React.JSX.Element {
                   </select>
                 </div>
 
-                
-
                 {/* Estado del formulario */}
                 {formStatus.message && (
-                  <div className={`p-4 rounded-lg flex items-center gap-2 ${
-                    formStatus.success ? 'bg-green-50 text-green-800 border border-green-200' :
-                    formStatus.error ? 'bg-red-50 text-red-800 border border-red-200' :
-                    'bg-blue-50 text-blue-800 border border-blue-200'
-                  }`}>
+                  <div
+                    className={`p-4 rounded-lg flex items-center gap-2 ${
+                      formStatus.success
+                        ? "bg-green-50 text-green-800 border border-green-200"
+                        : formStatus.error
+                          ? "bg-red-50 text-red-800 border border-red-200"
+                          : "bg-blue-50 text-blue-800 border border-blue-200"
+                    }`}
+                  >
                     {formStatus.success && <CheckCircle className="w-5 h-5" />}
                     {formStatus.error && <AlertCircle className="w-5 h-5" />}
                     <span>{formStatus.message}</span>
@@ -1333,8 +1866,8 @@ export default function App(): React.JSX.Element {
                   disabled={formStatus.loading}
                   className={`w-full flex items-center justify-center gap-2 px-8 py-4 rounded-full text-lg font-medium transition-all shadow-lg ${
                     formStatus.loading
-                      ? 'bg-gray-400 cursor-not-allowed'
-                      : 'bg-warm-taupe hover:bg-dark-espresso hover:scale-105'
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-warm-taupe hover:bg-dark-espresso hover:scale-105"
                   } text-white`}
                 >
                   {formStatus.loading ? (
@@ -1353,9 +1886,14 @@ export default function App(): React.JSX.Element {
 
               <div className="mt-8 p-4 bg-cream-beige/50 border-l-4 border-warm-taupe rounded">
                 <p className="text-sm text-dark-espresso">
-                  <strong>Nota:</strong>Les pedimos mandar el comprobante de pago de las invitaciones a nuestro WhatsApp para confirmar su asistencia.
+                  <strong>Nota:</strong>Les pedimos mandar el comprobante de
+                  pago de las invitaciones a nuestro WhatsApp para confirmar su
+                  asistencia.
                 </p>
-                <p className="text-xs text-gray-500 mt-2">*En el comprobante incluir el nombre del invitado WhatsApp 3574401483 (Juan)  3854486562 (Flor)</p>
+                <p className="text-xs text-gray-500 mt-2">
+                  *En el comprobante incluir el nombre del invitado WhatsApp
+                  3574401483 (Juan) 3854486562 (Flor)
+                </p>
               </div>
             </div>
           </div>
